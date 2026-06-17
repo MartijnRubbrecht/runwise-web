@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Runwise cleans and reformats Last Mile Solutions charge data exports on your own machine. Your data never leaves your computer." />
+  <title>Runwise — clean your Last Mile Solutions exports locally</title>
+  <style>
+    /* Reset & base */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --border:    #2a2d3a;
+      --text:      #e8eaf0;
+      --muted:     #8b8fa8;
+      --accent:    #4f7fff;
+      --accent-h:  #3d6be6;
+      --green:     #22c55e;
+      --radius:    10px;
+      --max-w:     760px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 17, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+
+    .nav-ctas { display: flex; gap: 10px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: none;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface); color: var(--text); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+    .btn-outline:hover { background: rgba(79,127,255,0.08); }
+    .btn-lg { padding: 14px 28px; font-size: 1rem; border-radius: 12px; }
+
+    /* Hero */
+    .hero { padding: 80px 0 64px; text-align: center; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+    }
+    .hero h1 .hl { color: var(--accent); }
+
+    .hero-nl {
+      font-size: clamp(0.9rem, 2.5vw, 1rem);
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Trust */
+    .trust { padding: 20px 0 64px; text-align: center; }
+    .trust-items { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .trust-item svg { flex-shrink: 0; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .section-body { font-size: 1.05rem; color: var(--muted); max-width: 540px; }
+
+    /* Features */
+    .features { border-top: 1px solid var(--border); }
+    .features-grid {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: rgba(79,127,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .feature-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
+
+    /* How it works */
+    .how { border-top: 1px solid var(--border); }
+    .steps { margin-top: 40px; display: flex; flex-direction: column; gap: 28px; }
+    .step { display: flex; gap: 20px; align-items: flex-start; }
+    .step-num {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .step p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Download */
+    .download-section { border-top: 1px solid var(--border); }
+
+    /* Pricing */
+    .pricing { border-top: 1px solid var(--border); }
+    .pricing-grid {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      position: relative;
+    }
+    .plan.featured { border-color: var(--accent); }
+    .plan-badge {
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 99px;
+    }
+    .plan-name {
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .plan-price {
+      font-size: 2.2rem; font-weight: 800;
+      letter-spacing: -0.03em; margin-bottom: 4px;
+    }
+    .plan-price sup { font-size: 1rem; vertical-align: super; }
+    .plan-price sub { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+    .plan-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
+    .plan-features {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .plan-features li {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 0.9rem; color: var(--muted);
+    }
+    .plan-features li svg { flex-shrink: 0; color: var(--green); }
+    .plan .btn { width: 100%; justify-content: center; }
+
+    /* Privacy note */
+    .privacy-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-top: 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .privacy-note svg { flex-shrink: 0; margin-top: 2px; }
+    .privacy-note a { color: var(--accent); }
+    .privacy-note a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 32px 0; margin-top: 40px; }
+    .footer-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-inner p { font-size: 0.85rem; color: var(--muted); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 0.85rem; color: var(--muted); }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .nav-inner { padding: 12px 16px; }
+      .container { padding: 0 16px; }
+      .hero { padding: 56px 0 48px; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+      .btn-lg { width: 100%; justify-content: center; max-width: 320px; }
+      .trust-items { flex-direction: column; align-items: center; gap: 14px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#" class="logo">run<span>wise</span></a>
+      <div class="nav-ctas">
+        <a href="#download" class="btn btn-ghost">Free download</a>
+        <a href="#pricing" class="btn btn-primary">Buy Pro</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="badge">No cloud. No account. Just your data.</div>
+        <h1 id="hero-heading">
+          Clean your <span class="hl">Last Mile Solutions</span><br>exports in seconds
+        </h1>
+        <p class="hero-nl">Ruim je Last Mile Solutions-exports op in seconden, op je eigen computer.</p>
+        <p class="hero-sub">
+          Runwise reformats, deduplicates, and validates your charge session data
+          locally. Nothing is sent to a server.
+        </p>
+        <div class="hero-ctas">
+          <a href="#download" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download free
+          </a>
+          <a href="#pricing" class="btn btn-outline btn-lg">See Pro features</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust strip -->
+    <div class="trust" aria-label="Trust indicators">
+      <div class="container">
+        <div class="trust-items">
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Data never leaves your machine
+          </span>
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            No account required
+          </span>
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Works offline, always
+          </span>
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Windows &amp; macOS
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section class="features" aria-labelledby="features-heading">
+      <div class="container">
+        <p class="section-label">What it does</p>
+        <h2 class="section-title" id="features-heading">Built for EV charging operators</h2>
+        <p class="section-body">
+          Last Mile Solutions exports are messy. Runwise makes them usable
+          without touching a cloud service or writing a single formula.
+        </p>
+        <div class="features-grid" role="list">
+          <article class="feature-card" role="listitem">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f7fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>Clean &amp; reformat</h3>
+            <p>Removes duplicate rows, fixes date formats, and standardises column headers in one click.</p>
+          </article>
+          <article class="feature-card" role="listitem">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f7fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Validate sessions</h3>
+            <p>Flags missing energy values, overlapping sessions, and charge points with no activity.</p>
+          </article>
+          <article class="feature-card" role="listitem">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f7fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>Export ready</h3>
+            <p>Outputs a clean .csv or .xlsx ready for Excel, Power BI, or your migration tool of choice.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" aria-labelledby="how-heading">
+      <div class="container">
+        <p class="section-label">How it works</p>
+        <h2 class="section-title" id="how-heading">Three steps, no server</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num" aria-hidden="true">1</div>
+            <div>
+              <h3>Drop in your export</h3>
+              <p>Drag and drop the raw .csv or .xlsx file from Last Mile Solutions into Runwise.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" aria-hidden="true">2</div>
+            <div>
+              <h3>Review the report</h3>
+              <p>Runwise shows a summary of issues found: duplicates, gaps, and format errors.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" aria-hidden="true">3</div>
+            <div>
+              <h3>Export and continue</h3>
+              <p>Download the cleaned file. Everything ran on your own machine. Nothing was logged.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download" class="download-section" aria-labelledby="download-heading">
+      <div class="container">
+        <p class="section-label">Free download</p>
+        <h2 class="section-title" id="download-heading">Get started at no cost</h2>
+        <p class="section-body" style="margin-bottom: 28px;">
+          The free version handles single-file cleaning and export. No registration, no time limit.
+        </p>
+        <!-- TODO: replace href with the real GitHub Releases asset URL before going live -->
+        <a
+          href="https://github.com/MartijnRubbrecht/runwise-web/releases/latest"
+          class="btn btn-primary btn-lg"
+          aria-label="Download Runwise free version from GitHub Releases"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download free (Windows &amp; macOS)
+        </a>
+        <div class="privacy-note" role="note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>
+            <strong>Your data stays on your machine.</strong> Runwise processes files locally
+            and does not transmit, store, or log any charge data. This download does not collect
+            personal information. No cookies, no analytics, no account required.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <p class="section-label">Pricing</p>
+        <h2 class="section-title" id="pricing-heading">Simple, one-time pricing</h2>
+        <p class="section-body" style="margin-bottom: 44px;">No subscriptions. Pay once, use forever.</p>
+
+        <div class="pricing-grid">
+          <div class="plan">
+            <p class="plan-name">Free</p>
+            <p class="plan-price">0 <sub>&euro;</sub></p>
+            <p class="plan-desc">For occasional use</p>
+            <ul class="plan-features" aria-label="Free plan features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Single file cleaning</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> .csv export</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Basic validation report</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Works offline</li>
+            </ul>
+            <a href="#download" class="btn btn-ghost">Download free</a>
+          </div>
+
+          <div class="plan featured">
+            <span class="plan-badge">Most popular</span>
+            <p class="plan-name">Pro</p>
+            <p class="plan-price"><sup>&euro;</sup>49 <sub>one-time</sub></p>
+            <p class="plan-desc">For teams and recurring exports</p>
+            <ul class="plan-features" aria-label="Pro plan features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Everything in Free</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Batch processing (multiple files)</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> .xlsx export with formatting</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Full validation report</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Priority email support</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Lifetime updates</li>
+            </ul>
+            <!-- TODO: replace href with your Lemon Squeezy checkout URL -->
+            <a
+              href="https://lemonsqueezy.com"
+              class="btn btn-primary"
+              aria-label="Buy Runwise Pro via Lemon Squeezy secure checkout"
+            >
+              Buy Pro &mdash; &euro;49
+            </a>
+          </div>
+        </div>
+
+        <div class="privacy-note" role="note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>
+            Purchases are handled by <a href="https://www.lemonsqueezy.com">Lemon Squeezy</a>, our Merchant of Record.
+            Your billing details are processed under their <a href="https://www.lemonsqueezy.com/privacy">privacy policy</a>.
+            Runwise does not receive or store your payment data.
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p>&copy; 2026 Runwise. All rights reserved.</p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://github.com/MartijnRubbrecht/runwise-web">GitHub</a>
+        <a href="mailto:martijn.rubbrecht@icloud.com">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>
